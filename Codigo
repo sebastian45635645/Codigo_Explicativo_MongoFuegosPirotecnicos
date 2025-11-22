@@ -1,0 +1,140 @@
+Código MongoDB - Catálogo de Fuegos Pirotécnicos
+Colecciones y Documentos
+
+T001_CLIENTES
+
+// Insertar cliente
+db.T001_CLIENTES.insertOne({
+    id_cliente: "0031",
+    cedula: "1032456789",
+    nombre: "Ana",
+    apellido: "Torres",
+    telefono: "3209876543",
+    ciudad: "Medellín",
+    correo: "ana.torres@example.com"
+})
+T002_TIPOS_DE_FUEGOS
+
+// Documento ejemplo
+{
+    _id: ObjectId(),
+    nombre: "Cohete Espacial",
+    categoria: "Aéreo",
+    precio: 25000,
+    nivel_riesgo: "Medio"
+}
+T003_PEDIDOS
+
+// Documento ejemplo con array anidado
+{
+    _id: ObjectId(),
+    cliente_id: "0031",
+    fecha: ISODate("2024-01-15"),
+    items: [
+        { producto_id: "F001", nombre: "Cohete", cantidad: 3, precio_unitario: 25000 },
+        { producto_id: "F002", nombre: "Bengala", cantidad: 10, precio_unitario: 5000 }
+    ],
+    total: 125000,
+    estado: "Procesado"
+}
+
+
+Consultas Básicas CRUD
+
+1. Seleccionar todos los documentos
+
+db.T001_CLIENTES.find()
+
+2. Actualizar documento
+
+db.T001_CLIENTES.updateOne(
+    { nombre: "Ana Torres" },
+    { $set: { Apellido: "Lopez" } }
+)
+
+3. Eliminar documento
+
+db.T001_CLIENTES.deleteOne(
+    { nombre: "Ana Torres" }
+)
+Consultas con Filtros
+
+4. Filtro con operador $gt (mayor que)
+
+db.T002_TIPOS_DE_FUEGOS.find({ precio: { $gt: 15000 } })
+
+5. Filtro con operador $and
+
+db.T003_PEDIDOS.find({
+    $and: [
+        { estado: "Procesado" },
+        { total: { $gte: 50000 } }
+    ]
+})
+
+6. Actualizar múltiples documentos
+
+db.T003_PEDIDOS.updateMany(
+    {},
+    { $set: { estado: "Procesado" } }
+)
+
+7. Buscar en arrays anidados
+
+db.T003_PEDIDOS.find({ "items.cantidad": { $gt: 5 } })
+Consultas de Agregación
+
+8. Contar documentos
+
+db.T003_PEDIDOS.aggregate([
+    { $count: "cantidad" }
+])
+
+9. Sumar ventas totales
+
+db.T003_PEDIDOS.aggregate([
+    {
+        $group: {
+            _id: null,
+            ventas_totales: { $sum: "$total" }
+        }
+    }
+])
+
+10. Promedio de precios por categoría
+
+db.T002_TIPOS_DE_FUEGOS.aggregate([
+    {
+        $group: {
+            _id: "$categoria",
+            precio_promedio: { $avg: "$precio" }
+        }
+    }
+])
+
+11. Total de productos vendidos
+
+db.T003_PEDIDOS.aggregate([
+    { $unwind: "$items" },
+    { $group: { _id: null, total_unidades: { $sum: "$items.cantidad" } } }
+])
+
+Explicación del Diseño
+
+Ventajas del esquema:
+
+Normalización flexible: Separación lógica entre colecciones
+
+Desnormalización estratégica: Arrays anidados para consultas eficientes
+
+Escalabilidad horizontal: Estructura preparada para crecimiento
+
+Rendimiento optimizado: Consultas rápidas para operaciones frecuentes
+
+Consideraciones técnicas:
+
+Referencias entre colecciones mantienen integridad
+
+Arrays anidados mejoran rendimiento en consultas de pedidos
+
+Índices recomendados en campos de búsqueda frecuente
